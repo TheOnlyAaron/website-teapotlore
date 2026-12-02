@@ -1,19 +1,20 @@
 /* Teapot Lore (@teapot.lore). Generated from tokens.json by brand/tools/build_tokens.py. */
 :root {
-  --bg: #16171b;
-  --bg-2: #1e1f24;
-  --ink: #f2f2ef;
-  --dim: #8b8e97;
-  --accent: #ec8a62;
-  --accent-2: #93c47d;
-  --rule: #2c2e35;
-  --c-wire: #f4f4f2;
-  --c-grid: #3a3c44;
-  --c-label-bg: #0b0b0d;
-  --c-label-ink: #f2f2ef;
-  --c-axis-x: #e0605a;
-  --c-axis-y: #6cbf6a;
-  --c-axis-z: #4f7fe8;
+  --bg: #15161a;
+  --bg-2: #1c1d22;
+  --ink: #ecebe6;
+  --dim: #8a8d96;
+  --accent: #d27d70;
+  --accent-2: #8fb685;
+  --rule: #2a2c33;
+  --accent-3: #7f9ecf;
+  --c-wire: #f1f0eb;
+  --c-grid: #3b3e46;
+  --c-label-bg: #0c0d0f;
+  --c-label-ink: #ecebe6;
+  --c-axis-x: #d27d70;
+  --c-axis-y: #8fb685;
+  --c-axis-z: #7f9ecf;
   --c-code-bg: #101114;
   --font-display: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
   --font-body: 'Inter', 'Helvetica Neue', Arial, sans-serif;

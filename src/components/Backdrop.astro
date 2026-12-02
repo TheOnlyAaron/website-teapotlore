@@ -1,15 +1,16 @@
 ---
 /**
  * Viewport backdrop: the real Utah teapot (Newell's 1975 Bezier patches, /brand/utah_teapot.json)
- * drawn as a white see-through wireframe on a grid floor with RGB axes, turning slowly like a
- * turntable preview. Plain canvas 2D, no libraries. Static frame under prefers-reduced-motion.
+ * as a white see-through wireframe in the brand three-quarter view, on a dotted floor grid (dots at
+ * every crossing) with muted RGB axes. The camera sways gently around that view. A faint recursive
+ * grid sits behind it in CSS. Plain canvas 2D, no libraries. Static frame under prefers-reduced-motion.
  */
 import '../styles/channel.css';
 ---
 <div class="backdrop" aria-hidden="true">
   <canvas class="viewport"></canvas>
   <p class="vp-label">Viewport &middot; persp &middot; wire</p>
-  <p class="vp-caption">Drawn live from the <span class="hi-o">1975</span> data: still the <span class="hi-g">same 32 patches</span>.</p>
+  <p class="vp-caption">Drawn live from the <span class="hi-r">1975</span> data: still the <span class="hi-g">same</span> <span class="hi-b">32 patches</span>.</p>
 </div>
 <script>
   const canvas = document.querySelector<HTMLCanvasElement>('.viewport')!;
@@ -17,11 +18,13 @@ import '../styles/channel.css';
   const css = getComputedStyle(document.documentElement);
   const tok = (n: string, d: string) => css.getPropertyValue(n).trim() || d;
   const C = {
-    wire: tok('--c-wire', '#f4f4f2'), grid: tok('--c-grid', '#3a3c44'),
-    x: tok('--c-axis-x', '#e0605a'), y: tok('--c-axis-y', '#6cbf6a'), z: tok('--c-axis-z', '#4f7fe8'),
+    wire: tok('--c-wire', '#f1f0eb'), ink: tok('--ink', '#ecebe6'),
+    x: tok('--c-axis-x', '#d27d70'), y: tok('--c-axis-y', '#8fb685'), z: tok('--c-axis-z', '#7f9ecf'),
     mono: tok('--font-mono', 'monospace'),
   };
   const SEG = 4, STEPS = 12, BLINN = 1 / 1.3;
+  const SPIN = -42 * Math.PI / 180, EL = 17 * Math.PI / 180;   // brand view: matches brand/tools/teapot.py
+  const cs = Math.cos(SPIN), sn = Math.sin(SPIN);
   type V3 = [number, number, number];
   const bern = (t: number) => { const s = 1 - t; return [s * s * s, 3 * t * s * s, 3 * t * t * s, t * t * t]; };
   const patchPoint = (cp: V3[], u: number, v: number): V3 => {
@@ -29,7 +32,7 @@ import '../styles/channel.css';
     for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
       const w = bu[i] * bv[j], p = cp[i * 4 + j]; x += w * p[0]; y += w * p[1]; z += w * p[2];
     }
-    return [x, y, z * BLINN];
+    return [x * cs - y * sn, x * sn + y * cs, z * BLINN];
   };
 
   let curves: V3[][] = [], verts: V3[] = [];
@@ -57,14 +60,14 @@ import '../styles/channel.css';
   }
 
   function camera(az: number) {
-    const el = 22 * Math.PI / 180, dist = 11, t: V3 = [0, 0, 1];
+    const el = EL, dist = 11, t: V3 = [0, 0, 1];
     const eye: V3 = [t[0] + dist * Math.cos(el) * Math.cos(az), t[1] + dist * Math.cos(el) * Math.sin(az), t[2] + dist * Math.sin(el)];
     let f: V3 = [t[0] - eye[0], t[1] - eye[1], t[2] - eye[2]]; const fn = Math.hypot(...f); f = f.map((c) => c / fn) as V3;
     let r: V3 = [f[1], -f[0], 0]; const rn = Math.hypot(...r); r = r.map((c) => c / rn) as V3;
     const u: V3 = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
     const wide = W > 900;
-    const k = (Math.min(W, H) / 2) / Math.tan(16 * Math.PI / 180) * (wide ? 0.8 : 0.8);
-    const cx = wide ? W * 0.74 : W * 0.5, cy = wide ? H * 0.58 : H * 0.84;
+    const k = (Math.min(W, H) / 2) / Math.tan(16 * Math.PI / 180) * (wide ? 0.52 : 0.62);
+    const cx = wide ? W * 0.76 : W * 0.5, cy = wide ? H * 0.6 : H * 0.84;
     return (p: V3): V3 => {
       const d = [p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]];
       const z = d[0] * f[0] + d[1] * f[1] + d[2] * f[2];
@@ -80,7 +83,26 @@ import '../styles/channel.css';
       const pa = P(a), pb = P(b); ctx.globalAlpha = alpha; ctx.strokeStyle = col; ctx.lineWidth = w;
       ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]); ctx.stroke();
     };
-    for (let i = -5; i <= 5; i++) { line([i, -5, 0], [i, 5, 0], C.grid, 1); line([-5, i, 0], [5, i, 0], C.grid, 1); }
+    // dotted floor: faint minor lines, dotted major lines, a dot on every major crossing, fading out
+    const o = P([0, 0, 0]), R = Math.hypot(W, H) * 0.32;
+    const fade = (q: V3) => Math.max(0, 1 - Math.hypot(q[0] - o[0], (q[1] - o[1]) * 2.2) / R);
+    for (let i = -25; i <= 25; i++) {
+      const t = i / 5, major = i % 5 === 0;
+      for (const [a, b] of [[[t, -5, 0], [t, 5, 0]], [[-5, t, 0], [5, t, 0]]] as [V3, V3][]) {
+        for (let s = 0; s < 10; s++) {
+          const pa: V3 = [a[0] + (b[0] - a[0]) * s / 10, a[1] + (b[1] - a[1]) * s / 10, 0];
+          const pb: V3 = [a[0] + (b[0] - a[0]) * (s + 1) / 10, a[1] + (b[1] - a[1]) * (s + 1) / 10, 0];
+          const f = fade(P([(pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2, 0])); if (f <= 0) continue;
+          ctx.setLineDash(major ? [1, 4] : []); ctx.lineCap = major ? 'round' : 'butt';
+          line(pa, pb, C.ink, major ? 1 : 0.6, (major ? 0.42 : 0.08) * f);
+        }
+      }
+    }
+    ctx.setLineDash([]); ctx.fillStyle = C.ink;
+    for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) {
+      const q = P([i, j, 0]), f = fade(q); if (f <= 0) continue;
+      ctx.globalAlpha = 0.75 * f; ctx.beginPath(); ctx.arc(q[0], q[1], 1.8, 0, Math.PI * 2); ctx.fill();
+    }
     const axes: [V3, string, string][] = [[[4.2, 0, 0], C.x, 'X'], [[0, 4.2, 0], C.y, 'Y'], [[0, 0, 4.6], C.z, 'Z']];
     ctx.font = `12px ${C.mono}`;
     for (const [end, col, name] of axes) {
@@ -104,20 +126,21 @@ import '../styles/channel.css';
     ctx.fillStyle = C.wire;
     for (const p of verts) {
       const q = P(p); ctx.globalAlpha = near(p, q) ? 0.95 : 0.25;
-      ctx.fillRect(q[0] - 1.5, q[1] - 1.5, 3, 3);
+      ctx.beginPath(); ctx.arc(q[0], q[1], 1.4, 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalAlpha = 1;
   }
 
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let az = 45 * Math.PI / 180;
+  const AZ0 = 45 * Math.PI / 180, SWAY = 16 * Math.PI / 180;
+  let az = AZ0;
   load().then(() => {
     resize(); draw(az);
     addEventListener('resize', () => { resize(); draw(az); });
     if (!still) {
-      let last = performance.now();
+      const t0 = performance.now();
       const tick = (now: number) => {
-        az += (now - last) / 1000 * 0.12; last = now;
+        az = AZ0 + SWAY * Math.sin((now - t0) / 1000 * 0.18);
         draw(az); requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
