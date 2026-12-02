@@ -1,16 +1,9 @@
 @font-face {
-  font-family: 'Space Grotesk';
-  font-style: normal;
-  font-weight: 300 700;
+  font-family: 'JetBrains Mono';
+  font-style: italic;
+  font-weight: 100 800;
   font-display: swap;
-  src: url('/fonts/SpaceGrotesk-normal-300_700.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('/fonts/Inter-normal-100_900.woff2') format('woff2');
+  src: url('/fonts/JetBrainsMono-italic-100_800.woff2') format('woff2');
 }
 @font-face {
   font-family: 'JetBrains Mono';
@@ -18,4 +11,11 @@
   font-weight: 100 800;
   font-display: swap;
   src: url('/fonts/JetBrainsMono-normal-100_800.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/Inter-normal-100_900.woff2') format('woff2');
 }

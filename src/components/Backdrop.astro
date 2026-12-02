@@ -1,28 +1,126 @@
 ---
 /**
- * Viewport backdrop: a perspective ground grid with RGB axes and a large
- * wireframe teapot that turns slowly, like a turntable preview.
+ * Viewport backdrop: the real Utah teapot (Newell's 1975 Bezier patches, /brand/utah_teapot.json)
+ * drawn as a white see-through wireframe on a grid floor with RGB axes, turning slowly like a
+ * turntable preview. Plain canvas 2D, no libraries. Static frame under prefers-reduced-motion.
  */
 import '../styles/channel.css';
 ---
 <div class="backdrop" aria-hidden="true">
-  <div class="floor"><div class="axis x"></div><div class="axis z"></div></div>
-  <svg class="pot" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <g class="turn">
-      <path class="hull" d="M16 42c0-8 7-12.5 16-12.5S48 34 48 42c0 6-7 10-16 10s-16-4-16-10z"/>
-      <path class="hull" d="M47.5 38c5-1 6.5-7 12-11.5M48 45c6-2 8-9 12.5-15M60 26.5l1 3.5"/>
-      <path class="hull" d="M16.6 36c-6-1-8.5 2-8.5 5s2.5 6 9.4 5.4M17 39c-3-.3-4.5 1-4.5 2.4s1.6 2.5 5 2.3M23 30.5c2-4 16-4 18 0"/>
-      <path class="wire" d="M16.5 38.5c8 3 23 3 31 0M16.3 45c8 3.5 23.5 3.5 31.5 0M17.5 49c8 2.5 21 2.5 29 0M18 34c8 2 20 2 28 0"/>
-      <path class="wire" d="M32 29.5V52M24 30.5c-3 6-3 15 0 20.5M40 30.5c3 6 3 15 0 20.5M19 33c-2 6-1 13 3 17M45 33c2 6 1 13-3 17"/>
-      <circle class="knob" cx="32" cy="25" r="2.6"/>
-    </g>
-  </svg>
-  <p class="hud label">persp &middot; wireframe &middot; frame <span class="frame">0001</span></p>
+  <canvas class="viewport"></canvas>
+  <p class="vp-label">Viewport &middot; persp &middot; wire</p>
+  <p class="vp-caption">Drawn live from the <span class="hi-o">1975</span> data: still the <span class="hi-g">same 32 patches</span>.</p>
 </div>
 <script>
-  const el = document.querySelector('.hud .frame');
-  if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    let f = 1;
-    setInterval(() => { f = f % 9999 + 1; el.textContent = String(f).padStart(4, '0'); }, 1000 / 24);
+  const canvas = document.querySelector<HTMLCanvasElement>('.viewport')!;
+  const ctx = canvas.getContext('2d')!;
+  const css = getComputedStyle(document.documentElement);
+  const tok = (n: string, d: string) => css.getPropertyValue(n).trim() || d;
+  const C = {
+    wire: tok('--c-wire', '#f4f4f2'), grid: tok('--c-grid', '#3a3c44'),
+    x: tok('--c-axis-x', '#e0605a'), y: tok('--c-axis-y', '#6cbf6a'), z: tok('--c-axis-z', '#4f7fe8'),
+    mono: tok('--font-mono', 'monospace'),
+  };
+  const SEG = 4, STEPS = 12, BLINN = 1 / 1.3;
+  type V3 = [number, number, number];
+  const bern = (t: number) => { const s = 1 - t; return [s * s * s, 3 * t * s * s, 3 * t * t * s, t * t * t]; };
+  const patchPoint = (cp: V3[], u: number, v: number): V3 => {
+    const bu = bern(u), bv = bern(v); let x = 0, y = 0, z = 0;
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+      const w = bu[i] * bv[j], p = cp[i * 4 + j]; x += w * p[0]; y += w * p[1]; z += w * p[2];
+    }
+    return [x, y, z * BLINN];
+  };
+
+  let curves: V3[][] = [], verts: V3[] = [];
+  async function load() {
+    const d = await (await fetch('/brand/utah_teapot.json')).json();
+    for (const p of d.patches.slice(0, 28)) {
+      const cp: V3[] = p.map((i: number) => d.vertices[i]);
+      for (let f = 0; f <= SEG; f++) for (const axis of [0, 1]) {
+        const line: V3[] = [];
+        for (let s = 0; s <= STEPS * SEG; s++) {
+          const a = f / SEG, b = s / (STEPS * SEG);
+          line.push(axis ? patchPoint(cp, b, a) : patchPoint(cp, a, b));
+        }
+        curves.push(line);
+      }
+      for (let i = 0; i <= SEG; i++) for (let j = 0; j <= SEG; j++) verts.push(patchPoint(cp, i / SEG, j / SEG));
+    }
   }
+
+  let W = 0, H = 0, dpr = 1;
+  function resize() {
+    dpr = Math.min(2, devicePixelRatio || 1);
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+  }
+
+  function camera(az: number) {
+    const el = 22 * Math.PI / 180, dist = 11, t: V3 = [0, 0, 1];
+    const eye: V3 = [t[0] + dist * Math.cos(el) * Math.cos(az), t[1] + dist * Math.cos(el) * Math.sin(az), t[2] + dist * Math.sin(el)];
+    let f: V3 = [t[0] - eye[0], t[1] - eye[1], t[2] - eye[2]]; const fn = Math.hypot(...f); f = f.map((c) => c / fn) as V3;
+    let r: V3 = [f[1], -f[0], 0]; const rn = Math.hypot(...r); r = r.map((c) => c / rn) as V3;
+    const u: V3 = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+    const wide = W > 900;
+    const k = (Math.min(W, H) / 2) / Math.tan(16 * Math.PI / 180) * (wide ? 0.8 : 0.8);
+    const cx = wide ? W * 0.74 : W * 0.5, cy = wide ? H * 0.58 : H * 0.84;
+    return (p: V3): V3 => {
+      const d = [p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]];
+      const z = d[0] * f[0] + d[1] * f[1] + d[2] * f[2];
+      return [cx + k * (d[0] * r[0] + d[1] * r[1] + d[2] * r[2]) / z, cy - k * (d[0] * u[0] + d[1] * u[1] + d[2] * u[2]) / z, z];
+    };
+  }
+
+  function draw(az: number) {
+    const P = camera(az);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const line = (a: V3, b: V3, col: string, w: number, alpha = 1) => {
+      const pa = P(a), pb = P(b); ctx.globalAlpha = alpha; ctx.strokeStyle = col; ctx.lineWidth = w;
+      ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]); ctx.stroke();
+    };
+    for (let i = -5; i <= 5; i++) { line([i, -5, 0], [i, 5, 0], C.grid, 1); line([-5, i, 0], [5, i, 0], C.grid, 1); }
+    const axes: [V3, string, string][] = [[[4.2, 0, 0], C.x, 'X'], [[0, 4.2, 0], C.y, 'Y'], [[0, 0, 4.6], C.z, 'Z']];
+    ctx.font = `12px ${C.mono}`;
+    for (const [end, col, name] of axes) {
+      line([0, 0, 0], end, col, 1.5);
+      const e = P(end); ctx.globalAlpha = 1; ctx.fillStyle = col; ctx.fillText(name, e[0] + 6, e[1] + (name === 'Z' ? -6 : 14));
+    }
+    const near = (p: V3, q: V3) => q[2] < P([0, 0, p[2]])[2] + 0.15;
+    for (const pass of [false, true]) {
+      ctx.globalAlpha = pass ? 0.95 : 0.25; ctx.strokeStyle = C.wire; ctx.lineWidth = pass ? 1.2 : 0.9;
+      ctx.beginPath();
+      for (const c of curves) {
+        let drawing = false;
+        for (const p of c) {
+          const q = P(p);
+          if (near(p, q) === pass) { drawing ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); drawing = true; }
+          else drawing = false;
+        }
+      }
+      ctx.stroke();
+    }
+    ctx.fillStyle = C.wire;
+    for (const p of verts) {
+      const q = P(p); ctx.globalAlpha = near(p, q) ? 0.95 : 0.25;
+      ctx.fillRect(q[0] - 1.5, q[1] - 1.5, 3, 3);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let az = 45 * Math.PI / 180;
+  load().then(() => {
+    resize(); draw(az);
+    addEventListener('resize', () => { resize(); draw(az); });
+    if (!still) {
+      let last = performance.now();
+      const tick = (now: number) => {
+        az += (now - last) / 1000 * 0.12; last = now;
+        draw(az); requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }).catch(() => {});
 </script>
