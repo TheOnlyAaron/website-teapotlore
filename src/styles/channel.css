@@ -1,23 +1,38 @@
-/* Teapot Lore: 3D viewport. Charcoal, white wireframe, RGB axes, mono labels in black boxes. */
+/* Teapot Archives: the reference viewport. Near-black, faint recursive grid, true-proportion wireframe teapot on a
+   fading floor grid, muted R/G/B axes, a quiet HUD in Martian Mono, headlines in Space Grotesk. */
+body { background-color: var(--bg);
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--ink) 3%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--ink) 3%, transparent) 1px, transparent 1px);
+  background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px; background-position: center top; }
 .viewport { position: absolute; inset: 0; width: 100%; height: 100%; }
-@media (max-width: 900px) { .viewport { opacity: .4; } }
+@media (max-width: 900px) { .viewport { opacity: .45; } }
 .backdrop::before { content: ""; position: absolute; inset: 0; z-index: 1;
-  background: linear-gradient(90deg, var(--bg) 30%, color-mix(in srgb, var(--bg) 60%, transparent) 50%, transparent 68%); }
-@media (max-width: 900px) { .backdrop::before { display: none; } }
-.backdrop::after { content: ""; position: absolute; inset: 10px; border: 1px solid var(--rule); border-radius: 4px; }
-.vp-label, .label.kicker {
-  font-family: var(--font-mono); font-weight: 700; font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
-  color: var(--c-label-ink, #f2f2ef); background: var(--c-label-bg, #0b0b0d); padding: 7px 10px; line-height: 1;
-  display: inline-block; }
-.vp-label { position: absolute; z-index: 2; right: 26px; top: 84px; margin: 0; }
-.vp-caption { position: absolute; z-index: 2; right: 26px; bottom: 84px; margin: 0; max-width: 34rem; text-align: right;
-  font-family: var(--font-mono); font-weight: 700; font-size: 14px; color: var(--ink); }
+  background: linear-gradient(90deg, var(--bg) 24%, color-mix(in srgb, var(--bg) 55%, transparent) 46%, transparent 64%); }
+@media (max-width: 900px) { .backdrop::before { background: radial-gradient(ellipse 90% 60% at 50% 80%, transparent 20%, color-mix(in srgb, var(--bg) 80%, transparent) 100%); } }
+/* crop corners */
+.backdrop::after { content: ""; position: absolute; inset: 14px; --c: color-mix(in srgb, var(--dim) 80%, transparent);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 22px 1px, linear-gradient(var(--c), var(--c)) top left / 1px 22px,
+    linear-gradient(var(--c), var(--c)) top right / 22px 1px, linear-gradient(var(--c), var(--c)) top right / 1px 22px,
+    linear-gradient(var(--c), var(--c)) bottom left / 22px 1px, linear-gradient(var(--c), var(--c)) bottom left / 1px 22px,
+    linear-gradient(var(--c), var(--c)) bottom right / 22px 1px, linear-gradient(var(--c), var(--c)) bottom right / 1px 22px;
+  background-repeat: no-repeat; }
+.vp-label, .vp-caption { position: absolute; z-index: 2; margin: 0; font-family: var(--font-mono); font-size: 11px;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.vp-label { right: 30px; top: 84px; } .vp-label b { font-weight: 400; color: var(--ink); }
+.vp-caption { right: 30px; bottom: 84px; }
 @media (max-width: 900px) { .vp-label, .vp-caption { display: none; } }
-.hi-o { color: var(--accent); } .hi-g { color: var(--accent-2); }
-.kicker { margin-bottom: 22px; }
-.title { text-transform: uppercase; }
-.title .lore { color: var(--accent); }
-.tagline { font-family: var(--font-mono); font-weight: 700; font-size: clamp(18px, 2.1vw, 23px); }
-.brand { font-family: var(--font-mono); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
-.platforms li > * { border-radius: 2px; }
+.hi-r { color: var(--accent); } .hi-g { color: var(--accent-2); } .hi-b { color: var(--accent-3); }
+.label { font-weight: 400; letter-spacing: .08em; font-size: 12px; }
+.label.kicker { color: var(--ink); display: inline-flex; align-items: center; gap: 10px; margin-bottom: 26px; }
+.label.kicker::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.title { margin: 0 0 26px; }
+.title img { width: min(440px, 78vw); height: auto; }
+.tagline { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; font-size: clamp(20px, 2.3vw, 26px); }
+.brand { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; }
+.platforms li > * { border-radius: 2px; font-size: 12px; }
+.platforms a:hover { border-color: var(--accent-3); color: var(--accent-3); }
 .status .pulse { background: var(--accent-2); }

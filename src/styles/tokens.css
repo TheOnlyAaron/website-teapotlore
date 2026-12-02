@@ -1,29 +1,30 @@
-/* Teapot Lore (@teapot.lore). Generated from tokens.json by brand/tools/build_tokens.py. */
+/* Teapot Archives (@teapotarchives). Generated from tokens.json by brand/tools/build_tokens.py. */
 :root {
-  --bg: #16171b;
-  --bg-2: #1e1f24;
-  --ink: #f2f2ef;
-  --dim: #8b8e97;
-  --accent: #ec8a62;
-  --accent-2: #93c47d;
-  --rule: #2c2e35;
-  --c-wire: #f4f4f2;
-  --c-grid: #3a3c44;
-  --c-label-bg: #0b0b0d;
-  --c-label-ink: #f2f2ef;
-  --c-axis-x: #e0605a;
-  --c-axis-y: #6cbf6a;
-  --c-axis-z: #4f7fe8;
-  --c-code-bg: #101114;
-  --font-display: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  --bg: #131417;
+  --bg-2: #1a1b1f;
+  --ink: #eeede8;
+  --dim: #878a93;
+  --accent: #cf7b6f;
+  --accent-2: #8db384;
+  --rule: #2a2c32;
+  --accent-3: #7d9dcd;
+  --c-wire: #f3f2ee;
+  --c-grid: #34363d;
+  --c-label-bg: #0b0c0e;
+  --c-label-ink: #eeede8;
+  --c-axis-x: #cf7b6f;
+  --c-axis-y: #8db384;
+  --c-axis-z: #7d9dcd;
+  --c-code-bg: #0f1012;
+  --font-display: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
   --font-body: 'Inter', 'Helvetica Neue', Arial, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
-  --type-title-weight: 800;
-  --type-title-tracking: -0.01em;
-  --type-caption-weight: 700;
-  --type-caption-tracking: 0;
-  --type-label-weight: 700;
-  --type-label-tracking: 0.12em;
+  --font-mono: 'Martian Mono', ui-monospace, Menlo, Consolas, monospace;
+  --type-title-weight: 600;
+  --type-title-tracking: -0.02em;
+  --type-caption-weight: 500;
+  --type-caption-tracking: -0.01em;
+  --type-label-weight: 400;
+  --type-label-tracking: 0.08em;
   --type-body-weight: 400;
   --type-body-tracking: 0;
 }

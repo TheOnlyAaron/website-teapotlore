@@ -1,11 +1,11 @@
 {
-  "name": "Teapot Lore",
-  "short_name": "Teapot Lore",
+  "name": "Teapot Archives",
+  "short_name": "Teapot Archives",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
   ],
-  "theme_color": "#16171b",
-  "background_color": "#16171b",
+  "theme_color": "#131417",
+  "background_color": "#131417",
   "display": "browser"
 }
