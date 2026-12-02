@@ -1,0 +1,27 @@
+/* Teapot Lore (@teapot.lore). Generated from tokens.json by brand/tools/build_tokens.py. */
+:root {
+  --bg: #0d0d12;
+  --bg-2: #16161f;
+  --ink: #e8ecf4;
+  --dim: #858c9b;
+  --accent: #4fd1c5;
+  --accent-2: #ff8a3d;
+  --rule: #262833;
+  --c-grid: #1c1e27;
+  --c-porcelain: #f2ede4;
+  --c-axis-x: #ff5f5f;
+  --c-axis-y: #8ee06b;
+  --c-axis-z: #5aa9ff;
+  --c-code-bg: #111119;
+  --font-display: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  --type-title-weight: 700;
+  --type-title-tracking: -0.02em;
+  --type-caption-weight: 700;
+  --type-caption-tracking: -0.01em;
+  --type-label-weight: 500;
+  --type-label-tracking: 0.04em;
+  --type-body-weight: 400;
+  --type-body-tracking: 0;
+}

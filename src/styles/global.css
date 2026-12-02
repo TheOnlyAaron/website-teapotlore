@@ -1,0 +1,62 @@
+/*
+ * Layout shared by all three channel sites. Colours and type come from
+ * tokens.css (generated from SocialChannels brand/<id>/tokens.json); the
+ * per-channel look (backdrop, title treatment) lives in channel.css.
+ */
+*, *::before, *::after { box-sizing: border-box; }
+html { color-scheme: dark; }
+body {
+  margin: 0; min-height: 100vh; min-height: 100dvh;
+  display: grid; grid-template-rows: auto 1fr auto;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-weight: var(--type-body-weight, 400);
+  letter-spacing: var(--type-body-tracking, 0);
+  font-size: 18px; line-height: 1.6;
+  overflow-x: hidden; position: relative;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-underline-offset: 0.2em; }
+a:hover { color: var(--accent-2); }
+img, svg { display: block; }
+
+.label {
+  font-family: var(--font-mono); font-size: 13px; text-transform: uppercase;
+  font-weight: var(--type-label-weight, 500); letter-spacing: var(--type-label-tracking, 0.12em);
+  color: var(--dim);
+}
+
+.top, .foot, .hero { position: relative; z-index: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding-inline: 16px; }
+@media (min-width: 720px) { .top, .foot, .hero { padding-inline: 40px; } }
+
+.top { display: flex; justify-content: space-between; align-items: center; padding-block: 22px; }
+.brand { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none;
+  font-family: var(--font-display); font-weight: 600; font-size: 17px; }
+
+.hero { align-self: center; padding-block: 48px 64px; max-width: 1120px; }
+.hero > * { max-width: 40rem; }
+.kicker { color: var(--accent); margin: 0 0 18px; }
+.title {
+  font-family: var(--font-display); font-weight: var(--type-title-weight, 700);
+  letter-spacing: var(--type-title-tracking, 0); font-stretch: var(--type-title-stretch, 100%);
+  font-size: clamp(44px, 9vw, 104px); line-height: 0.98; margin: 0 0 22px; max-width: none;
+}
+.tagline { font-family: var(--font-display); font-size: clamp(21px, 2.6vw, 28px); line-height: 1.3; margin: 0 0 20px; }
+.blurb { color: color-mix(in srgb, var(--ink) 78%, var(--bg)); margin: 0 0 34px; }
+.status { color: var(--ink); margin: 0 0 18px; line-height: 1.9; }
+.status .sep { color: var(--dim); }
+.pulse { display: inline-block; vertical-align: 1px; margin-right: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 var(--accent); animation: pulse 2.4s ease-out infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); } 100% { box-shadow: 0 0 0 12px transparent; } }
+
+.platforms { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.platforms li > * { display: inline-block; padding: 7px 14px; border: 1px solid var(--rule); border-radius: 999px;
+  font-family: var(--font-mono); font-size: 13px; color: var(--ink); text-decoration: none; background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.platforms em { font-style: normal; color: var(--dim); margin-left: 4px; }
+.platforms a:hover { border-color: var(--accent); color: var(--accent); }
+
+.foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 22px 28px; border-top: 1px solid var(--rule); }
+@media (max-width: 480px) { .top > .label { display: none; } }
+.hero--small { padding-block: 120px; }
+
+.backdrop { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

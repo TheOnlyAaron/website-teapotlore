@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import Backdrop from '../components/Backdrop.astro';
+import { SITE } from '../config/site';
+const year = new Date().getFullYear();
+---
+<Base>
+  <Backdrop />
+  <header class="top">
+    <a class="brand" href="/" aria-label={SITE.name}>
+      <img src="/brand/mark.svg" alt="" width="36" height="36" />
+      <span>{SITE.name}</span>
+    </a>
+    <span class="label">{SITE.handle}</span>
+  </header>
+
+  <main class="hero">
+    <p class="kicker label">{SITE.kicker}</p>
+    <h1 class="title">{SITE.name}</h1>
+    <p class="tagline">{SITE.tagline}</p>
+    <p class="blurb">{SITE.blurb}</p>
+    <p class="status label"><span class="pulse" aria-hidden="true"></span>Coming soon <span class="sep">/</span> {SITE.status}</p>
+    <ul class="platforms" aria-label="Where to find us">
+      {SITE.platforms.map((p) => (
+        <li>{p.url ? <a href={p.url} rel="me noopener">{p.name}</a> : <span>{p.name} <em>soon</em></span>}</li>
+      ))}
+    </ul>
+  </main>
+
+  <footer class="foot label">
+    <span>&copy; {year} {SITE.name}</span>
+    <span>{SITE.domain}</span>
+  </footer>
+</Base>

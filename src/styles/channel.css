@@ -1,0 +1,20 @@
+/* Teapot Lore: dark viewport, teal wireframe, glaze-orange highlights. */
+.floor { position: absolute; left: -50%; right: -50%; bottom: -10%; height: 70%;
+  background-image: linear-gradient(#2a2d3a 1px, transparent 1px), linear-gradient(90deg, #2a2d3a 1px, transparent 1px);
+  background-size: 64px 64px; transform: perspective(600px) rotateX(62deg); transform-origin: 50% 100%;
+  mask-image: linear-gradient(to top, #000 10%, transparent 85%); -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 85%); }
+.axis { position: absolute; background: var(--c-axis-x, #ff5f5f); opacity: .55; }
+.axis.x { left: 0; right: 0; top: 50%; height: 2px; }
+.axis.z { top: 0; bottom: 0; left: 50%; width: 2px; background: var(--c-axis-z, #5aa9ff); }
+.pot { position: absolute; width: min(720px, 110vw); right: -6%; top: 50%; transform: translateY(-58%); }
+@media (max-width: 720px) { .pot { right: -35%; top: 26%; opacity: .4; } }
+.turn { transform-origin: 32px 40px; animation: turn 14s ease-in-out infinite; }
+@keyframes turn { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
+.pot .hull { stroke: var(--accent); stroke-width: .7; opacity: .4; }
+.pot .wire { stroke: var(--accent); stroke-width: .35; opacity: .25; }
+.pot .knob { fill: var(--accent-2); opacity: .75; }
+.hud { position: absolute; right: 24px; bottom: 84px; margin: 0; font-size: 11px; opacity: .8; }
+@media (max-width: 720px) { .hud { display: none; } }
+.kicker::before { content: "// "; color: var(--dim); }
+.title { background: linear-gradient(90deg, var(--ink) 60%, var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.status .pulse { background: var(--accent-2); }
