@@ -7,7 +7,7 @@ export const SITE = {
   name: 'Teapot Lore',
   handle: '@teapot.lore',
   domain: 'teapotlore.com',
-  kicker: 'Computer graphics history',
+  kicker: 'Quirk 000 · Computer graphics history',
   tagline: 'The odd little stories hiding inside every frame.',
   blurb: 'Quick explainers on the quirks, hacks and happy accidents of visual effects and computer graphics history. Famous test models, strange constants, and the shortcuts still running in the software you use today.',
   status: 'First episodes in production',
